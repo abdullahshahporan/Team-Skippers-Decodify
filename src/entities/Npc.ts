@@ -65,6 +65,11 @@ export class Npc extends Phaser.Physics.Arcade.Sprite {
     this.lineIndex = 0;
   }
 
+  /** Change the name label under the sprite (e.g. to show AI vs offline). */
+  setTag(text: string): void {
+    this.label.setText(text);
+  }
+
   /** Show the next line. Ignored if the player is still reading. */
   talk(time: number): void {
     if (time < this.nextTalkAt) return;
