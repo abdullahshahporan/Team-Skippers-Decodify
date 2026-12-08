@@ -76,4 +76,14 @@ describe('SaveManager', () => {
     expect(second.isUnlocked('1-2')).toBe(true);
     expect(second.isUnlocked('1-3')).toBe(true);
   });
+
+  it('keeps the fastest clear time and accepts old entries without one', () => {
+    const manager = new SaveManager(null);
+    manager.recordBest('2-1', { coins: 3, score: 30 });
+    expect(manager.bestFor('2-1')?.timeMs).toBeUndefined();
+    manager.recordBest('2-1', { coins: 1, score: 10, timeMs: 90_000 });
+    manager.recordBest('2-1', { coins: 2, score: 20, timeMs: 60_000 });
+    manager.recordBest('2-1', { coins: 0, score: 0, timeMs: 75_000 });
+    expect(manager.bestFor('2-1')).toEqual({ coins: 3, score: 30, timeMs: 60_000 });
+  });
 });

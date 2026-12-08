@@ -1,9 +1,15 @@
+import { consultOracle, fallbackLines, oracleEnabled, type OracleScript } from '@/ai/oracle';
 import { registerEntity } from '@/core/Registry';
+import { levelUsesPhase } from '@/data/legend';
+import { Checkpoint } from '@/entities/Checkpoint';
 import { Coin } from '@/entities/Coin';
 import { Goal } from '@/entities/Goal';
 import { MovingPlatform } from '@/entities/MovingPlatform';
 import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
+import { Wisp } from '@/entities/enemies/Wisp';
+import { gameState } from '@/systems/GameState';
+import { touchControlsWanted } from '@/systems/Settings';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -46,6 +52,66 @@ registerEntity('npc.keeper', (scene, spec) => {
 });
 
 /* ------------------------------------------------- PARTICIPANT ZONE ___ */
+
+/* Team Skippers: the Phase Shift cast. */
+
+const strings = (value: unknown): string[] =>
+  Array.isArray(value) ? value.map(String).filter((line) => line.trim() !== '') : [];
+
+// Tutorial prompt: shown once the player walks past its x. Invisible.
+registerEntity('tip', (scene, spec) => {
+  const text = touchControlsWanted() && spec.touch ? spec.touch : spec.text;
+  scene.addTip(spec.x, String(text ?? ''));
+  return scene.add.zone(spec.x, spec.y, 1, 1);
+});
+
+registerEntity('checkpoint', (scene, spec) => new Checkpoint(scene, spec.x, spec.y));
+
+registerEntity('enemy.wisp', (scene, spec) => {
+  return new Wisp(scene, spec.x, spec.y, {
+    phase: spec.phase === 'B' ? 'B' : 'A',
+    range: Number(spec.range ?? 2),
+    amp: Number(spec.amp ?? 0.5),
+    speed: Number(spec.speed ?? 70),
+  });
+});
+
+/**
+ * The Oracle: authored lines load instantly; if an AI gateway is configured,
+ * context-aware lines replace them when (and if) they arrive. The label shows
+ * which one you are reading.
+ */
+registerEntity('npc.oracle', (scene, spec) => {
+  const script: OracleScript = { greet: strings(spec.lines), hints: strings(spec.hints) };
+  const context = {
+    levelId: scene.levelDef.id,
+    levelName: scene.levelDef.name,
+    deaths: gameState.deaths,
+    coins: gameState.levelCoins,
+    usesPhase: levelUsesPhase(scene.levelDef),
+  };
+  const npc = new Npc(scene, spec.x, spec.y, {
+    name: 'Oracle',
+    lines: fallbackLines(context, script),
+  });
+  npc.setTint(0xc7b8ff);
+
+  if (!oracleEnabled()) {
+    npc.setTag('Oracle (offline)');
+    return npc;
+  }
+  npc.setTag('Oracle (listening...)');
+  void consultOracle(context, script).then((lines) => {
+    if (!npc.active) return; // the level restarted while we waited
+    if (lines) {
+      npc.setLines(lines);
+      npc.setTag('Oracle (AI)');
+    } else {
+      npc.setTag('Oracle (offline)');
+    }
+  });
+  return npc;
+});
 
 // TODO(workshop): register your NPC here (challenge 1).
 // TODO(workshop): register your enemy here (challenge 2).

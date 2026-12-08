@@ -1,6 +1,7 @@
 import { TEX } from '@/core/textures';
 import { Enemy } from '@/entities/Enemy';
 import type { GameScene } from '@/scenes/GameScene';
+import { difficultyRules } from '@/systems/Settings';
 
 /**
  * The simplest enemy: walks, turns at walls, turns at ledges.
@@ -32,7 +33,7 @@ export class Walker extends Enemy {
       if (!level.isSolidAt(aheadX, footY)) this.dir *= -1;
     }
 
-    this.setVelocityX(this.dir * this.speed);
+    this.setVelocityX(this.dir * this.speed * difficultyRules().enemySpeed);
     this.setFlipX(this.dir > 0);
   }
 }

@@ -1,5 +1,8 @@
 import level11 from './world1/1-1.json';
 import level12 from './world1/1-2.json';
+import level21 from './world2/2-1.json';
+import level22 from './world2/2-2.json';
+import tutorialLevel from './tutorial.json';
 import type { LevelDef } from '@/types';
 
 /**
@@ -26,8 +29,12 @@ export const WORLDS: World[] = [
     levels: [
       level11 as unknown as LevelDef,
       level12 as unknown as LevelDef,
-      // TODO(workshop): add your level here (challenge 3).
     ],
+  },
+  {
+    id: 2,
+    name: 'Static Signal',
+    levels: [level21 as unknown as LevelDef, level22 as unknown as LevelDef],
   },
 ];
 
@@ -49,7 +56,11 @@ export function allLevels(): LevelDef[] {
   return [...WORLDS.flatMap((world) => world.levels), ...runtimeLevels.values()];
 }
 
+/** The onboarding level. Started by id; never shown in level select or reached by "next". */
+export const TUTORIAL = tutorialLevel as unknown as LevelDef;
+
 export function getLevel(id: string): LevelDef | undefined {
+  if (id === TUTORIAL.id) return TUTORIAL;
   return allLevels().find((level) => level.id === id);
 }
 
