@@ -64,6 +64,7 @@ New keys are in **bold**.
 | **Show the "How to play" box again** | **`H`** |
 | **Show / hide the FPS box** | **`F3`** |
 | **Open Settings** | **`S`** on the Title, Level Select or Pause screen |
+| **Open the Leaderboard** | **`L`** on the Title or Results screen (`A` signs in or out there) |
 | **Start the Tutorial** | **`T`** on the Title screen (`Enter` skips it) |
 | **Full screen** | **`F`** in Settings |
 | **Move in the Pause menu** | **Up / Down arrow, then `Enter`** |
@@ -116,6 +117,12 @@ There are also automatic tests for this in `tests/unit/oracle.test.ts`.
   - Graphics: Low, Medium or High. Use Low on a slow phone or laptop.
   - Sound, FPS box, and touch controls (Auto / On / Off).
 - **Tutorial button** on the Title screen.
+- **Accounts and leaderboard** (Firebase):
+  - Sign up with email and password, or with Google. Your progress (unlocked levels, best scores and times) is saved to your account, so you can keep playing on another device.
+  - The leaderboard ranks players by their **best score in one run** (score carries over when you clear levels in a row, up to 2900).
+  - It shows the top 10 and **your own rank**, for example "You are #12 of 57 players".
+  - You never need an account to play. Firebase is only downloaded when you open the leaderboard, so the game still starts fast and works offline.
+  - Scores are checked by Firestore security rules (`firestore.rules`): you can only change your own entry, the score must be between 0 and 2900, and it can never go down.
 - **"How to play" box:** shows all controls for 5 seconds when a level starts.
 - **FPS box (`F3`):** a small box at the top left that shows how smoothly the game runs. Click "more" for details. If the game runs slowly, it suggests Graphics: Low.
 - **Sounds** for jump, coin, enemy stomp, hurt, colour switch, checkpoint and win.
