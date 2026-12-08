@@ -120,7 +120,7 @@ There are also automatic tests for this in `tests/unit/oracle.test.ts`.
 - **Accounts and leaderboard** (Firebase):
   - Sign up with email and password, or with Google. Your progress (unlocked levels, best scores and times) is saved to your account, so you can keep playing on another device.
   - The leaderboard ranks players by their **best score in one run** (score carries over when you clear levels in a row, up to 2900).
-  - It shows the top 10 and **your own rank**, for example "You are #12 of 57 players".
+  - It shows the top 50 in a list you can scroll (arrow keys, mouse wheel or drag), opens with **your own row** in view, and tells you your rank, for example "You are #12 of 57 players".
   - You never need an account to play. Firebase is only downloaded when you open the leaderboard, so the game still starts fast and works offline.
   - Scores are checked by Firestore security rules (`firestore.rules`): you can only change your own entry, the score must be between 0 and 2900, and it can never go down.
 - **"How to play" box:** shows all controls for 5 seconds when a level starts.

@@ -154,7 +154,7 @@ export async function leaderboard(): Promise<Board> {
   const user = auth.currentUser;
   const myScore = bestScore(save.snapshot);
   const [top, total, above] = await Promise.all([
-    getDocs(query(players, orderBy('score', 'desc'), limit(10))),
+    getDocs(query(players, orderBy('score', 'desc'), limit(50))),
     getCount(players),
     user ? getCount(query(players, where('score', '>', myScore))) : Promise.resolve(null),
   ]);
