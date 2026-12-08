@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
 import { TUNING } from '@/config/physics';
+import { sfx } from '@/core/sfx';
 import { input } from '@/systems/InputManager';
+import { controlScale } from '@/systems/Settings';
 import { approach } from '@/utils/math';
 import type { PlayerSpec } from '@/content/player';
 
@@ -79,7 +81,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // --- horizontal movement -------------------------------------------
     const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     const target = dir * TUNING.maxRun;
-    const accel = onGround ? (dir !== 0 ? TUNING.runAccel : TUNING.runDecel) : TUNING.airAccel;
+    const accel =
+      (onGround ? (dir !== 0 ? TUNING.runAccel : TUNING.runDecel) : TUNING.airAccel) *
+      controlScale();
     this.body.setVelocityX(approach(this.body.velocity.x, target, accel * dt));
 
     if (dir !== 0) {
@@ -96,9 +100,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.buffer = 0;
         this.coyote = 0;
         this.jumpCutDone = false;
+        sfx.jump();
       } else if (this.tryAirJump()) {
         this.buffer = 0;
         this.jumpCutDone = false;
+        sfx.jump();
       }
     }
 

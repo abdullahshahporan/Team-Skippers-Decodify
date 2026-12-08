@@ -15,6 +15,13 @@ type Handler<T> = (payload: T) => void;
  */
 export class EventBus<Events extends object> {
   private handlers = new Map<keyof Events, Set<Handler<never>>>();
+  private taps = new Set<(event: keyof Events, payload: unknown) => void>();
+
+  /** Hear every event (used by the stats overlay log). Returns an unsubscribe function. */
+  onAny(handler: (event: keyof Events, payload: unknown) => void): () => void {
+    this.taps.add(handler);
+    return () => this.taps.delete(handler);
+  }
 
   /** Subscribe. Returns an unsubscribe function. */
   on<K extends keyof Events>(event: K, handler: Handler<Events[K]>): () => void {
@@ -41,6 +48,7 @@ export class EventBus<Events extends object> {
   }
 
   emit<K extends keyof Events>(event: K, payload: Events[K]): void {
+    for (const tap of this.taps) tap(event, payload);
     const set = this.handlers.get(event);
     if (!set) return;
     // Copy so handlers can unsubscribe during dispatch.
@@ -52,6 +60,7 @@ export class EventBus<Events extends object> {
   /** Drop every handler. Mainly useful in tests. */
   clear(): void {
     this.handlers.clear();
+    this.taps.clear();
   }
 }
 

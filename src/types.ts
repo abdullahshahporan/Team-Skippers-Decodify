@@ -6,7 +6,10 @@
  */
 
 /** The kinds of tile the level loader understands. */
-export type TileKind = 'solid' | 'oneway' | 'spike' | 'spring';
+export type TileKind = 'solid' | 'oneway' | 'spike' | 'spring' | 'phaseA' | 'phaseB';
+
+/** Which signal frequency is real right now. `A` = cyan, `B` = magenta. */
+export type Phase = 'A' | 'B';
 
 /** A point in **tile** units (fractional values are allowed). */
 export interface TilePoint {
@@ -49,7 +52,7 @@ export interface LevelDef {
   hint?: string;
 }
 
-export type ThemeName = 'meadow' | 'cave' | 'dusk';
+export type ThemeName = 'meadow' | 'cave' | 'dusk' | 'glitch';
 
 /** Theme colours + which tile textures to draw. */
 export interface Theme {
@@ -58,6 +61,8 @@ export interface Theme {
   hillNear: number;
   cloud: number;
   accent: number;
+  /** Optional multiply tint for solid and one-way tiles. */
+  tileTint?: number;
 }
 
 /** Payloads for the global event bus. Add your own events here. */
@@ -76,7 +81,13 @@ export interface GameEvents {
   'level:complete': { levelId: string; coins: number; score: number; lives: number };
   'game:over': { levelId: string; coins: number; score: number };
   toast: { text: string };
+  'phase:changed': { phase: Phase };
+  'phase:denied': { phase: Phase };
+  'deaths:changed': { deaths: number };
   'tuning:changed': { key: string; value: number };
+  /** `key` is a settings key, or 'all' after a reset. */
+  'settings:changed': { key: string };
+  'tutorial:tip': { text: string; step: number; total: number };
 }
 
 /** Result handed to the ResultScene. */
@@ -86,4 +97,7 @@ export interface RunResult {
   coins: number;
   score: number;
   lives: number;
+  /** Time spent in the level, ms. */
+  timeMs: number;
+  deaths: number;
 }
