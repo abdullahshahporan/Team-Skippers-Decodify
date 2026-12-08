@@ -130,6 +130,12 @@ export class SaveManager {
     this.persist();
   }
 
+  /** Replace all progress, e.g. with this device's save merged with the cloud copy. */
+  replace(data: SaveData): void {
+    this.data = this.migrate(data);
+    this.persist();
+  }
+
   reset(): void {
     this.data = defaultSave();
     this.persist();

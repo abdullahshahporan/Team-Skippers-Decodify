@@ -1,0 +1,34 @@
+rules_version = '2';
+
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+// One document per player: players/{uid}. Everyone can read the board;
+// only the signed-in owner can write their own document, and only sane values.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /players/{uid} {
+      allow read: if true;
+      allow create: if isOwner(uid) && validPlayer();
+      allow update: if isOwner(uid) && validPlayer()
+        // A best score never goes down, and at most one write every 2 seconds.
+        && request.resource.data.score >= resource.data.score
+        && request.time > resource.data.updatedAt + duration.value(2, 's');
+      allow delete: if isOwner(uid);
+    }
+
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validPlayer() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'score', 'unlocked', 'best', 'updatedAt'])
+        && d.keys().hasAll(['name', 'score', 'unlocked', 'best', 'updatedAt'])
+        && d.name is string && d.name.matches('^[A-Za-z0-9 _-]{3,16}$')
+        // 2900 = every coin and enemy in 1-1..2-2 (MAX_RUN_SCORE in src/online/progress.ts).
+        && d.score is int && d.score >= 0 && d.score <= 2900
+        && d.unlocked is list && d.unlocked.size() <= 20
+        && d.best is map && d.best.size() <= 20
+        && d.updatedAt == request.time;
+    }
+  }
+}

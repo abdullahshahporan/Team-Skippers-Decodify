@@ -17,6 +17,7 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "firebase": "^13.4.0",
     "phaser": "3.90.0"
   },
   "devDependencies": {
