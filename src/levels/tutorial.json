@@ -1,0 +1,167 @@
+{
+  "id": "tutorial",
+  "world": 0,
+  "name": "Tutorial: Boot Sequence",
+  "theme": "glitch",
+  "playerStart": {
+    "x": 3,
+    "y": 14
+  },
+  "legend": {
+    "#": "solid",
+    "^": "spike",
+    "A": "phaseA",
+    "B": "phaseB"
+  },
+  "map": [
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#..................................................................................#",
+    "#........................................................AA............BB..........#",
+    "#........................................................AA............BB..........#",
+    "#........................................................AA............BB..........#",
+    "#........................................................AA............BB..........#",
+    "#............##...................#...........#..........AA............BB..........#",
+    "#............##...................#...........#..........AA............BB..........#",
+    "###########################^^^###############################BBBBBBBB###############",
+    "#############################################################........###############"
+  ],
+  "objects": [
+    {
+      "type": "tip",
+      "x": 1,
+      "y": 13,
+      "text": "Move with A / D or the arrow keys.",
+      "touch": "Hold the left pad and slide your thumb to walk."
+    },
+    {
+      "type": "tip",
+      "x": 9,
+      "y": 13,
+      "text": "Jump with SPACE. Hold it longer to jump higher.",
+      "touch": "Tap the big button to jump. Hold it to jump higher."
+    },
+    {
+      "type": "tip",
+      "x": 17,
+      "y": 13,
+      "text": "Coins are worth 10 points each.",
+      "touch": "Coins are worth 10 points each."
+    },
+    {
+      "type": "tip",
+      "x": 23,
+      "y": 13,
+      "text": "Spikes are deadly. Jump over them.",
+      "touch": "Spikes are deadly. Jump over them."
+    },
+    {
+      "type": "tip",
+      "x": 31,
+      "y": 13,
+      "text": "Land on top of an enemy to stomp it. Its sides hurt.",
+      "touch": "Land on top of an enemy to stomp it. Its sides hurt."
+    },
+    {
+      "type": "tip",
+      "x": 48,
+      "y": 13,
+      "text": "Touch a checkpoint. If you fall, you restart here.",
+      "touch": "Touch a checkpoint. If you fall, you restart here."
+    },
+    {
+      "type": "tip",
+      "x": 52,
+      "y": 13,
+      "text": "Cyan blocks are solid now. Press X to flip to pink.",
+      "touch": "Cyan blocks are solid now. Tap X to flip to pink."
+    },
+    {
+      "type": "tip",
+      "x": 59,
+      "y": 13,
+      "text": "In pink phase the pink bridge is solid. Walk across.",
+      "touch": "In pink phase the pink bridge is solid. Walk across."
+    },
+    {
+      "type": "tip",
+      "x": 69,
+      "y": 13,
+      "text": "A pink wall. Flip back to cyan to pass it.",
+      "touch": "A pink wall. Tap X again to flip back to cyan."
+    },
+    {
+      "type": "tip",
+      "x": 74,
+      "y": 13,
+      "text": "Reach the beacon to finish. ESC pauses at any time.",
+      "touch": "Reach the beacon to finish. The pause button is top right."
+    },
+    {
+      "type": "coin",
+      "x": 18,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 19,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 20,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 21,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 22,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 38,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 42,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 64,
+      "y": 12
+    },
+    {
+      "type": "coin",
+      "x": 65,
+      "y": 12
+    },
+    {
+      "type": "enemy.walker",
+      "x": 40,
+      "y": 14
+    },
+    {
+      "type": "checkpoint",
+      "x": 50,
+      "y": 14
+    },
+    {
+      "type": "goal",
+      "x": 78,
+      "y": 14
+    }
+  ]
+}

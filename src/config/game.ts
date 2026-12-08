@@ -1,8 +1,11 @@
 /** Global game configuration. Change these and the whole game follows. */
 
 export const GAME = {
-  /** Internal render resolution. The canvas is scaled to fit the window. */
-  WIDTH: 960,
+  /**
+   * Logical size. Height is fixed; width follows the screen's shape (960 to
+   * 1280) and is set by src/core/viewport.ts before the game starts.
+   */
+  WIDTH: 960 as number,
   HEIGHT: 540,
   /** Size of one tile, in pixels. */
   TILE_SIZE: 32,
@@ -10,7 +13,7 @@ export const GAME = {
   FPS: 60,
   FONT: '"Trebuchet MS", system-ui, sans-serif',
   MONO: 'ui-monospace, "Cascadia Mono", Menlo, monospace',
-} as const;
+};
 
 /** Draw order. Higher numbers render on top. */
 export const DEPTH = {
@@ -39,7 +42,16 @@ export const SCENES = {
   HUD: 'Hud',
   PAUSE: 'Pause',
   RESULT: 'Result',
+  SETTINGS: 'Settings',
+  STATS: 'Stats',
 } as const;
 
 export const SAVE_KEY = 'decodify.save.v1';
 export const TUNING_KEY = 'decodify.tuning.v1';
+export const MUTE_KEY = 'decodify.muted.v1';
+export const SETTINGS_KEY = 'decodify.settings.v1';
+
+/** Honour the OS "reduce motion" setting: no camera shake or flash. */
+export const REDUCED_MOTION =
+  typeof window !== 'undefined' &&
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;

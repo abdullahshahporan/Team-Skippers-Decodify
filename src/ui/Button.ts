@@ -5,6 +5,8 @@ export interface ButtonOptions {
   width?: number;
   height?: number;
   primary?: boolean;
+  /** 'up' is needed for browser APIs that require a click, such as fullscreen on phones. */
+  trigger?: 'down' | 'up';
   onClick: () => void;
 }
 
@@ -41,9 +43,9 @@ export class Button extends Phaser.GameObjects.Container {
     this.setSize(width, height);
     this.setInteractive({ useHandCursor: true });
 
-    this.on('pointerover', () => this.bg.setFillStyle(this.hover));
-    this.on('pointerout', () => this.bg.setFillStyle(this.normal));
-    this.on('pointerdown', () => {
+    this.on('pointerover', () => this.setSelected(true));
+    this.on('pointerout', () => this.setSelected(false));
+    this.on(options.trigger === 'up' ? 'pointerup' : 'pointerdown', () => {
       this.bg.setFillStyle(this.normal);
       options.onClick();
     });
@@ -51,8 +53,14 @@ export class Button extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
+  setLabel(text: string): this {
+    this.labelText.setText(text);
+    return this;
+  }
+
+  /** Hover or keyboard focus: brighter fill and a gold frame. */
   setSelected(selected: boolean): void {
     this.bg.setFillStyle(selected ? this.hover : this.normal);
-    this.bg.setStrokeStyle(selected ? 3 : 2, 0xffffff, selected ? 0.55 : 0.18);
+    this.bg.setStrokeStyle(selected ? 3 : 2, selected ? 0xffd166 : 0x000000, selected ? 1 : 0.18);
   }
 }

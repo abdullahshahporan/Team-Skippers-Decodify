@@ -6,7 +6,12 @@ import { registerAnimations } from '@/core/animations';
 import { createBackground } from '@/core/background';
 import { createGameTextures } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
+import { TUTORIAL } from '@/levels/worlds';
+import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
+import { touchControlsWanted } from '@/systems/Settings';
+import { Button } from '@/ui/Button';
+import { openSettings } from '@/scenes/SettingsScene';
 
 /**
  * Boot: build the generated art and restore tuning, then move on.
@@ -68,8 +73,16 @@ export class PreloadScene extends Phaser.Scene {
     // Animations are registered *after* preload, so a custom hero sheet is
     // guaranteed to exist when the animation frames are resolved.
     registerAnimations(this, PLAYER_SPEC);
+    // The stats overlay runs for the whole session, above every other scene.
+    this.scene.launch(SCENES.STATS);
     this.scene.start(SCENES.TITLE);
   }
+}
+
+/** Start the playable tutorial level from any scene. */
+export function startTutorial(from: Phaser.Scene): void {
+  gameState.startRun(TUTORIAL.id);
+  from.scene.start(SCENES.GAME, { levelId: TUTORIAL.id });
 }
 
 export class TitleScene extends Phaser.Scene {
@@ -81,7 +94,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const theme = resolveTheme('meadow');
+    const theme = resolveTheme('glitch');
     createBackground(this, theme, GAME.WIDTH);
 
     const centerX = GAME.WIDTH / 2;
@@ -99,7 +112,7 @@ export class TitleScene extends Phaser.Scene {
       .setShadow(0, 6, '#00000055', 12);
 
     this.add
-      .text(centerX, 214, 'a platformer starter kit', {
+      .text(centerX, 214, 'flip the signal. decode the world.', {
         fontFamily: GAME.FONT,
         fontSize: '20px',
         color: '#eaf3ff',
@@ -117,20 +130,17 @@ export class TitleScene extends Phaser.Scene {
       ease: 'Sine.easeInOut',
     });
 
-    this.add
-      .text(centerX, 392, 'Press ENTER or tap to play', {
-        fontFamily: GAME.FONT,
-        fontSize: '24px',
-        color: '#ffd166',
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 3, '#00000066', 6);
+    new Button(this, centerX - 200, 386, 'Play', { primary: true, width: 180, onClick: () => this.play() });
+    new Button(this, centerX, 386, 'Tutorial', { width: 180, onClick: () => startTutorial(this) });
+    new Button(this, centerX + 200, 386, 'Settings', { width: 180, onClick: () => openSettings(this) });
 
     this.add
       .text(
         centerX,
         444,
-        'A / D or ← →   move        SPACE   jump        ESC   pause        ~   tuning',
+        touchControlsWanted()
+          ? 'Left pad moves     big button jumps     X flips phase     ❚❚ pauses'
+          : 'ENTER play   T tutorial   S settings   A/D move   SPACE jump   X flip   ESC pause',
         {
           fontFamily: GAME.MONO,
           fontSize: '13px',
@@ -140,7 +150,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.footer = this.add
-      .text(centerX, GAME.HEIGHT - 28, 'Workshop build 0.1   ·   R resets saved progress', {
+      .text(centerX, GAME.HEIGHT - 28, 'Team Skippers build   R resets saved progress', {
         fontFamily: GAME.MONO,
         fontSize: '12px',
         color: '#c9d6e8',
@@ -149,8 +159,13 @@ export class TitleScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown-ENTER', () => this.play());
     this.input.keyboard?.on('keydown-SPACE', () => this.play());
-    this.input.once('pointerdown', () => this.play());
+    // Tapping empty space still starts the game, as before; buttons handle their own taps.
+    this.input.on('pointerdown', (_p: Phaser.Input.Pointer, over: Phaser.GameObjects.GameObject[]) => {
+      if (over.length === 0) this.play();
+    });
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
+    this.input.keyboard?.on('keydown-T', () => startTutorial(this));
+    this.input.keyboard?.on('keydown-S', () => openSettings(this));
   }
 
   private play(): void {
@@ -163,7 +178,7 @@ export class TitleScene extends Phaser.Scene {
       this.footer.setText('Press R again to erase saved progress').setColor('#ffb4b4');
       this.time.delayedCall(2500, () => {
         this.resetArmed = false;
-        this.footer.setText('Workshop build 0.1   ·   R resets saved progress').setColor('#c9d6e8');
+        this.footer.setText('Team Skippers build   R resets saved progress').setColor('#c9d6e8');
       });
       return;
     }
