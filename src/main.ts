@@ -16,6 +16,8 @@ import { PauseScene } from '@/scenes/PauseScene';
 import { ResultScene } from '@/scenes/ResultScene';
 import { SettingsScene } from '@/scenes/SettingsScene';
 import { StatsScene } from '@/scenes/StatsScene';
+import { LeaderboardScene } from '@/scenes/LeaderboardScene';
+import { initOnline } from '@/online';
 
 // Size the game for this screen before anything is laid out.
 GAME.WIDTH = fitWidth(window.innerWidth, window.innerHeight);
@@ -61,6 +63,7 @@ const config: Phaser.Types.Core.GameConfig = {
     ResultScene,
     SettingsScene,
     StatsScene,
+    LeaderboardScene,
   ],
 };
 
@@ -75,5 +78,6 @@ declare global {
 
 window.__DECODIFY__ = game;
 game.events.once(Phaser.Core.Events.READY, () => installViewport(game, () => settings.graphics));
+initOnline();
 
 export default game;

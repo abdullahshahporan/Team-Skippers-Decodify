@@ -44,6 +44,7 @@ export const SCENES = {
   RESULT: 'Result',
   SETTINGS: 'Settings',
   STATS: 'Stats',
+  LEADERBOARD: 'Leaderboard',
 } as const;
 
 export const SAVE_KEY = 'decodify.save.v1';

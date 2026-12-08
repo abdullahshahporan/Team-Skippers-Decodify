@@ -106,8 +106,8 @@ export class ResultScene extends Phaser.Scene {
         GAME.WIDTH / 2,
         GAME.HEIGHT - 26,
         complete && next
-          ? 'ENTER  next      R  retry      ESC  level select'
-          : 'ENTER / ESC  level select      R  retry',
+          ? 'ENTER  next      R  retry      L  leaderboard      ESC  level select'
+          : 'ENTER / ESC  level select      R  retry      L  leaderboard',
         { fontFamily: GAME.MONO, fontSize: '12px', color: '#c9d6e8' },
       )
       .setOrigin(0.5)
@@ -119,6 +119,10 @@ export class ResultScene extends Phaser.Scene {
     });
     this.input.keyboard?.on('keydown-ESC', () => this.toSelect());
     this.input.keyboard?.on('keydown-R', () => this.retry());
+    this.input.keyboard?.on('keydown-L', () => {
+      gameState.reset();
+      this.scene.start(SCENES.LEADERBOARD);
+    });
   }
 
   private startNext(levelId: string): void {

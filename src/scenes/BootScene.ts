@@ -130,9 +130,10 @@ export class TitleScene extends Phaser.Scene {
       ease: 'Sine.easeInOut',
     });
 
-    new Button(this, centerX - 200, 386, 'Play', { primary: true, width: 180, onClick: () => this.play() });
-    new Button(this, centerX, 386, 'Tutorial', { width: 180, onClick: () => startTutorial(this) });
-    new Button(this, centerX + 200, 386, 'Settings', { width: 180, onClick: () => openSettings(this) });
+    new Button(this, centerX - 300, 386, 'Play', { primary: true, width: 180, onClick: () => this.play() });
+    new Button(this, centerX - 100, 386, 'Tutorial', { width: 180, onClick: () => startTutorial(this) });
+    new Button(this, centerX + 100, 386, 'Leaderboard', { width: 180, onClick: () => this.scene.start(SCENES.LEADERBOARD) });
+    new Button(this, centerX + 300, 386, 'Settings', { width: 180, onClick: () => openSettings(this) });
 
     this.add
       .text(
@@ -140,7 +141,7 @@ export class TitleScene extends Phaser.Scene {
         444,
         touchControlsWanted()
           ? 'Left pad moves     big button jumps     X flips phase     ❚❚ pauses'
-          : 'ENTER play   T tutorial   S settings   A/D move   SPACE jump   X flip   ESC pause',
+          : 'ENTER play   T tutorial   L leaderboard   S settings   A/D move   SPACE jump   X flip',
         {
           fontFamily: GAME.MONO,
           fontSize: '13px',
@@ -166,6 +167,7 @@ export class TitleScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
     this.input.keyboard?.on('keydown-T', () => startTutorial(this));
     this.input.keyboard?.on('keydown-S', () => openSettings(this));
+    this.input.keyboard?.on('keydown-L', () => this.scene.start(SCENES.LEADERBOARD));
   }
 
   private play(): void {
