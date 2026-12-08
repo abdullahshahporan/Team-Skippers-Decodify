@@ -14,6 +14,8 @@ function level(overrides: Record<string, unknown> = {}): Record<string, unknown>
   };
 }
 
+const NL = '\n';
+
 describe('validateLevel', () => {
   it('accepts a well-formed level', () => {
     const { errors, warnings } = validateLevel(level(), 'ok.json');
@@ -67,5 +69,38 @@ describe('validateLevel', () => {
   it('rejects an empty map', () => {
     const { errors } = validateLevel(level({ map: [] }));
     expect(errors.join('\n')).toContain('non-empty');
+  });
+
+  it('accepts phase tiles in the legend', () => {
+    const { errors } = validateLevel(
+      level({ legend: { '#': 'solid', A: 'phaseA', B: 'phaseB' }, map: ['#####', '#.AB#', '#...#', '#####'] }),
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it('rejects a spawn inside a phase A tile (levels start in phase A)', () => {
+    const { errors } = validateLevel(
+      level({ legend: { '#': 'solid', A: 'phaseA' }, map: ['#####', '#A..#', '#...#', '#####'] }),
+    );
+    expect(errors.join(NL)).toContain('phase A');
+  });
+
+  it('allows a spawn inside a phase B tile (it starts as a ghost)', () => {
+    const { errors } = validateLevel(
+      level({ legend: { '#': 'solid', B: 'phaseB' }, map: ['#####', '#B..#', '#...#', '#####'] }),
+    );
+    expect(errors).toEqual([]);
+  });
+
+  it('rejects a checkpoint placed inside a wall', () => {
+    const { errors } = validateLevel(
+      level({
+        objects: [
+          { type: 'goal', x: 3, y: 2 },
+          { type: 'checkpoint', x: 0, y: 0 },
+        ],
+      }),
+    );
+    expect(errors.join(NL)).toContain('checkpoint');
   });
 });

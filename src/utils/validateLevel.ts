@@ -98,6 +98,9 @@ export function validateLevel(raw: unknown, source = '<level>'): ValidationResul
   }
   unknown.forEach((char) => fail(`map uses "${char}" but the legend does not define it`));
 
+  const kindAtTile = (x: number, y: number): TileKind | null =>
+    kindForChar(level as LevelDef, rows[Math.floor(y)]?.[Math.floor(x)] ?? '.');
+
   // ---- spawn -----------------------------------------------------------
   const start = level.playerStart as { x: number; y: number };
   if (!isFiniteNumber(start.x) || !isFiniteNumber(start.y)) {
@@ -105,10 +108,9 @@ export function validateLevel(raw: unknown, source = '<level>'): ValidationResul
   } else if (start.x < 0 || start.y < 0 || start.x >= width || start.y >= height) {
     fail('`playerStart` is outside the map');
   } else {
-    const startChar = rows[Math.floor(start.y)]?.[Math.floor(start.x)] ?? '.';
-    if (kindForChar(level as LevelDef, startChar) === 'solid') {
-      fail('`playerStart` is inside a solid tile');
-    }
+    const startKind = kindAtTile(start.x, start.y);
+    if (startKind === 'solid') fail('`playerStart` is inside a solid tile');
+    if (startKind === 'phaseA') fail('`playerStart` is inside a phase A tile (levels start in phase A)');
   }
 
   // ---- objects ---------------------------------------------------------
@@ -134,6 +136,13 @@ export function validateLevel(raw: unknown, source = '<level>'): ValidationResul
         warn(`objects[${index}] (${object.type}) is outside the map`);
       }
       if (object.type === 'goal') goals.push(object as SpawnSpec);
+      // Respawns always start in phase A, so a checkpoint there must be open space.
+      if (object.type === 'checkpoint') {
+        const kind = kindAtTile(object.x, object.y);
+        if (kind === 'solid' || kind === 'phaseA') {
+          fail(`objects[${index}] (checkpoint) is inside a ${kind} tile`);
+        }
+      }
     });
 
     if (goals.length === 0) {

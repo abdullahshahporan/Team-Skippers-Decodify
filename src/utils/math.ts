@@ -30,3 +30,11 @@ export function seededRandom(seed: number): () => number {
     return state / 0xffffffff;
   };
 }
+
+/** 83456 ms -> "1:23.4". Used by the HUD timer and result screen. */
+export function formatTime(ms: number): string {
+  const tenths = Math.floor(Math.max(0, ms) / 100);
+  const minutes = Math.floor(tenths / 600);
+  const seconds = Math.floor((tenths % 600) / 10);
+  return `${minutes}:${seconds.toString().padStart(2, '0')}.${tenths % 10}`;
+}

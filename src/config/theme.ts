@@ -29,6 +29,15 @@ export const THEMES: Record<ThemeName, Theme> = {
     cloud: 0xf0b8a8,
     accent: 0xe38f5c,
   },
+  /** World 2, "Static Signal": a corrupted night grid in cyan and magenta. */
+  glitch: {
+    sky: 0x0d1330,
+    hillFar: 0x18204a,
+    hillNear: 0x232d63,
+    cloud: 0x3b4a8f,
+    accent: 0x36e2ff,
+    tileTint: 0x9aa6ff,
+  },
 };
 
 export function resolveTheme(name?: string): Theme {

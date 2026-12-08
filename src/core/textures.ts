@@ -26,7 +26,16 @@ export const TEX = {
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
   tileOneway: 'tile-oneway',
+  phaseA: 'phase-a',
+  phaseAGhost: 'phase-a-ghost',
+  phaseB: 'phase-b',
+  phaseBGhost: 'phase-b-ghost',
+  wisp: 'wisp',
+  checkpoint: 'checkpoint',
 } as const;
+
+/** Signal colours. A = cyan, B = magenta. Shared by tiles, wisps and the HUD. */
+export const PHASE_COLOR = { A: 0x36e2ff, B: 0xff4fd8 } as const;
 
 /** The hero sheet is 8 frames of 32×32, laid out left to right. */
 export const HERO_FRAME_SIZE = 32;
@@ -427,6 +436,97 @@ function drawHero(ctx: Ctx): void {
   for (let i = 0; i < HERO_FRAME_COUNT; i++) drawFrame(i);
 }
 
+/* ------------------------------------------------------------ phase art */
+
+interface PhasePalette {
+  base: string;
+  dark: string;
+  light: string;
+}
+
+const PHASE_A_PALETTE: PhasePalette = { base: '#36e2ff', dark: '#0b6f86', light: '#c4f8ff' };
+const PHASE_B_PALETTE: PhasePalette = { base: '#ff4fd8', dark: '#8a1f74', light: '#ffc8f2' };
+
+/** A solid "signal" block with a circuit trace, so it never reads as dirt. */
+function drawPhaseBlock(p: PhasePalette) {
+  return (ctx: Ctx): void => {
+    ctx.fillStyle = p.dark;
+    ctx.fillRect(0, 0, 32, 32);
+    ctx.fillStyle = p.base;
+    ctx.fillRect(2, 2, 28, 28);
+    ctx.fillStyle = p.light;
+    ctx.fillRect(2, 2, 28, 4);
+    ctx.fillStyle = p.dark;
+    ctx.fillRect(7, 12, 14, 2);
+    ctx.fillRect(7, 12, 2, 12);
+    ctx.fillRect(19, 12, 2, 6);
+    ctx.fillRect(19, 18, 7, 2);
+    ctx.fillRect(13, 20, 4, 4);
+  };
+}
+
+/** The inactive phase: a dashed outline the player can still plan around. */
+function drawPhaseGhost(p: PhasePalette) {
+  return (ctx: Ctx): void => {
+    ctx.clearRect(0, 0, 32, 32);
+    ctx.globalAlpha = 0.6;
+    ctx.strokeStyle = p.base;
+    ctx.lineWidth = 2;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(3, 3, 26, 26);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.12;
+    ctx.fillStyle = p.base;
+    ctx.fillRect(3, 3, 26, 26);
+    ctx.globalAlpha = 1;
+  };
+}
+
+/** Two-frame white orb; tinted cyan or magenta per wisp. */
+function drawWisp(ctx: Ctx): void {
+  for (let frame = 0; frame < 2; frame++) {
+    const ox = frame * 32;
+    const glow = frame === 0 ? 13 : 15;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+    circle(ctx, ox + 16, 16, glow);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    circle(ctx, ox + 16, 16, 9);
+    ctx.fill();
+    // jagged "noise" tail
+    ctx.fillRect(ox + 8, 22, 3, 5 + frame);
+    ctx.fillRect(ox + 14, 23, 3, 6 - frame);
+    ctx.fillRect(ox + 21, 22, 3, 5 + frame);
+    ctx.fillStyle = '#10142c';
+    ctx.fillRect(ox + 11, 13, 3, 4);
+    ctx.fillRect(ox + 18, 13, 3, 4);
+  }
+}
+
+/** Two frames, 32×48: unlit beacon, lit beacon. Anchored at the bottom. */
+function drawCheckpoint(ctx: Ctx): void {
+  for (let frame = 0; frame < 2; frame++) {
+    const ox = frame * 32;
+    ctx.fillStyle = '#3a4566';
+    ctx.fillRect(ox + 14, 12, 4, 32);
+    ctx.fillStyle = '#56637a';
+    rounded(ctx, ox + 7, 42, 18, 6, 2);
+    ctx.fill();
+    if (frame === 1) {
+      ctx.fillStyle = 'rgba(126, 242, 208, 0.35)';
+      circle(ctx, ox + 16, 9, 9);
+      ctx.fill();
+    }
+    ctx.fillStyle = frame === 1 ? '#7ef2d0' : '#2a3350';
+    circle(ctx, ox + 16, 9, 6);
+    ctx.fill();
+    ctx.strokeStyle = frame === 1 ? '#e8fff8' : '#56637a';
+    ctx.lineWidth = 1.5;
+    circle(ctx, ox + 16, 9, 6);
+    ctx.stroke();
+  }
+}
+
 /* ------------------------------------------------------------------- entry */
 
 export function createGameTextures(scene: Phaser.Scene): void {
@@ -440,6 +540,12 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
   makeCanvas(scene, TEX.walker, 64, 32, drawWalker);
+  makeCanvas(scene, TEX.phaseA, 32, 32, drawPhaseBlock(PHASE_A_PALETTE));
+  makeCanvas(scene, TEX.phaseAGhost, 32, 32, drawPhaseGhost(PHASE_A_PALETTE));
+  makeCanvas(scene, TEX.phaseB, 32, 32, drawPhaseBlock(PHASE_B_PALETTE));
+  makeCanvas(scene, TEX.phaseBGhost, 32, 32, drawPhaseGhost(PHASE_B_PALETTE));
+  makeCanvas(scene, TEX.wisp, 64, 32, drawWisp);
+  makeCanvas(scene, TEX.checkpoint, 64, 48, drawCheckpoint);
   makeCanvas(scene, TEX.particle, 8, 8, (ctx) => {
     circle(ctx, 4, 4, 4);
     ctx.fillStyle = '#ffffff';
@@ -453,12 +559,20 @@ export function createGameTextures(scene: Phaser.Scene): void {
   addStripFrames(scene, TEX.hero, HERO_FRAME_COUNT, HERO_FRAME_SIZE);
 
   addStripFrames(scene, TEX.walker, 2, 32);
+  addStripFrames(scene, TEX.wisp, 2, 32);
+  addStripFrames(scene, TEX.checkpoint, 2, 32, 48);
 }
 
-function addStripFrames(scene: Phaser.Scene, key: string, count: number, size: number): void {
+function addStripFrames(
+  scene: Phaser.Scene,
+  key: string,
+  count: number,
+  size: number,
+  height = size,
+): void {
   const texture = scene.textures.get(key);
   if (texture.frameTotal > 1) return;
   for (let i = 0; i < count; i++) {
-    texture.add(i, 0, i * size, 0, size, size);
+    texture.add(i, 0, i * size, 0, size, height);
   }
 }
