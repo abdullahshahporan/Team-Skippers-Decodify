@@ -4,7 +4,7 @@ A 2D platformer game made by **Team Skippers** for the **Decode December Online 
 
 **Play it here: https://decodify-starter-team-skippers.vercel.app/**
 
-Works on a computer (keyboard) and on a phone (touch). No sign-up, no download.
+Works on a computer (keyboard) and on a phone (touch). No download. An account is optional: you only need one to save progress online and get a rank on the leaderboard.
 
 ## The idea in one line
 
@@ -151,7 +151,7 @@ On Windows PowerShell, if `npm` gives a "script execution" error, type `npm.cmd`
 | :--- | :--- |
 | `npm run dev` | Start the game locally |
 | `npm run check` | Run every check: name, secret scan, levels, types, tests and build |
-| `npm test` | Run the 55 automatic tests |
+| `npm test` | Run the 61 automatic tests |
 | `npm run build` | Make the files for a website, in `dist/` |
 | `npm run validate` | Check that all level files are correct |
 
@@ -160,20 +160,43 @@ On Windows PowerShell, if `npm` gives a "script execution" error, type `npm.cmd`
 ```text
 src/
   levels/     level files (tutorial, world1, world2)
-  scenes/     screens: Title, Level Select, Game, HUD, Pause, Settings, Results, FPS box
+  scenes/     screens: Title, Level Select, Game, HUD, Pause, Settings, Results, Leaderboard, FPS box
   entities/   player, enemies (Walker, Wisp), coins, checkpoints, characters
   ai/         Oracle and the optional AI client
+  online/     accounts, cloud save and leaderboard (Firebase, loaded only when needed)
   core/       drawing, sounds, screen fitting
   systems/    input, saving, settings, level loading
-  ui/         buttons, "How to play" box, touch buttons
+  ui/         buttons, "How to play" box, touch buttons, sign-in form
   utils/      colour-switch rules and other small helpers
 tests/        automatic tests
+firestore.rules   security rules for the leaderboard
 ```
+
+**Turn on accounts and the leaderboard (optional):**
+
+Without these steps the game works fully. The Leaderboard screen just says online accounts are not set up.
+
+1. Create a Firebase project and add a **Web app**. Copy its config.
+2. In **Authentication**, turn on **Email/Password** and **Google**.
+3. Create a **Firestore database** (we use the `asia-southeast1` region), open its **Rules** tab, paste [firestore.rules](firestore.rules) and press **Publish**.
+4. Put the config in `.env.local` (see [.env.example](.env.example)):
+
+   ```bash
+   VITE_FIREBASE_API_KEY=...
+   VITE_FIREBASE_AUTH_DOMAIN=...
+   VITE_FIREBASE_PROJECT_ID=...
+   VITE_FIREBASE_APP_ID=...
+   ```
+
+5. For a website, add the same 4 variables in your host's settings (on Vercel: Settings, Environment Variables), and add the website's address under Authentication, Settings, **Authorized domains**.
+
+The Firebase web config is meant to be public. Your data is protected by the Firestore rules, not by hiding the config. (This is different from an AI key, which must never go into a website.)
 
 ## 8. For judges
 
 - **Live game:** https://decodify-starter-team-skippers.vercel.app/
 - Press **`U`** on Level Select to unlock everything and go straight to **2-1** and **2-2**.
 - The game is fully playable with no AI and no internet calls.
+- **Leaderboard:** press **`L`** on the Title screen. The top entries named `Demo ...` are demo players we added so the board is not empty. Create an account to see your own rank. Firebase is only contacted when you open the leaderboard or are signed in.
 - If the link does not open on your network, try mobile data, or run it locally (section 7).
 - The hackathon rules are in [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md).
