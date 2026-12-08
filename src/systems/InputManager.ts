@@ -10,35 +10,36 @@ const LEFT_KEYS = ['ArrowLeft', 'KeyA'];
 const RIGHT_KEYS = ['ArrowRight', 'KeyD'];
 const DOWN_KEYS = ['ArrowDown', 'KeyS'];
 const JUMP_KEYS = ['Space', 'KeyZ', 'KeyW', 'ArrowUp'];
+const PHASE_KEYS = ['KeyX', 'KeyK'];
 
-const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS]);
+const CAPTURED = new Set([...LEFT_KEYS, ...RIGHT_KEYS, ...DOWN_KEYS, ...JUMP_KEYS, ...PHASE_KEYS]);
 
 class InputManager {
   private held = new Set<string>();
   private jumpQueued = false;
+  private phaseQueued = false;
   private touch = { left: false, right: false, jump: false };
 
   constructor() {
     if (typeof window === 'undefined') return;
-    window.addEventListener('keydown', this.onKeyDown, { passive: false });
+    window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', this.onBlur);
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
+    // No preventDefault here: Phaser skips events that are already defaultPrevented,
+    // which silently broke menu keys (S, arrows). Phaser's capture list stops scrolling.
     if (CAPTURED.has(event.code)) {
-      event.preventDefault();
       if (event.repeat) return;
       this.held.add(event.code);
       if (JUMP_KEYS.includes(event.code)) this.jumpQueued = true;
+      if (PHASE_KEYS.includes(event.code)) this.phaseQueued = true;
     }
   };
 
   private onKeyUp = (event: KeyboardEvent): void => {
-    if (CAPTURED.has(event.code)) {
-      event.preventDefault();
-      this.held.delete(event.code);
-    }
+    if (CAPTURED.has(event.code)) this.held.delete(event.code);
   };
 
   private onBlur = (): void => {
@@ -73,8 +74,19 @@ class InputManager {
     return true;
   }
 
+  /** Returns true exactly once per phase-flip press (X / K / touch). */
+  consumePhase(): boolean {
+    if (!this.phaseQueued) return false;
+    this.phaseQueued = false;
+    return true;
+  }
+
   /** Called by on-screen touch buttons. */
-  setTouch(action: 'left' | 'right' | 'jump', down: boolean): void {
+  setTouch(action: 'left' | 'right' | 'jump' | 'phase', down: boolean): void {
+    if (action === 'phase') {
+      if (down) this.phaseQueued = true;
+      return;
+    }
     this.touch[action] = down;
     if (action === 'jump' && down) this.jumpQueued = true;
   }
@@ -82,6 +94,7 @@ class InputManager {
   /** Drop transient state between levels so a held key does not leak. */
   clearTransient(): void {
     this.jumpQueued = false;
+    this.phaseQueued = false;
   }
 
   destroy(): void {
